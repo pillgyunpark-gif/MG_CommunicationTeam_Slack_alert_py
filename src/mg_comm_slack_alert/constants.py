@@ -28,10 +28,14 @@ TASK_STATUS_FILTER = "ready,in_progress,pending"
 TASK_DETAIL_URL_TEMPLATE = "https://ceo-portal.yogiyo.co.kr/assign/ticket/detail/{id}"
 
 # Slack channels (hardcoded in source XAML — not secrets, just fixed
-# destinations). Four distinct destinations, kept as four separate
-# constants — do not collapse them.
+# destinations). Kept as separate constants even though two now share a
+# value — do not collapse them into one, since they are conceptually
+# distinct message types and may diverge again later.
 SLACK_CHANNEL_RUN_STATUS = "C05T5M72FU4"  # start/complete messages (Process.xaml)
-SLACK_CHANNEL_TASK_LIST = "C05N29963GC"  # task list message (Process.xaml)
+# Task list ("결과") message: source sent this to C05N29963GC; changed to
+# C05T5M72FU4 post-migration (user request, 2026-08-27) to consolidate with
+# the start/complete channel — see docs/migration_map.md, deviation #11.
+SLACK_CHANNEL_TASK_LIST = "C05T5M72FU4"
 SLACK_CHANNEL_CRASH_ALERT = "C0BKBGMH6PM"  # Main.xaml's own crash alert
 SLACK_CHANNEL_EFFECT_LOG_FAILURE = "C0AB93V15GC"  # Input_Effect.xaml's own failure report
 

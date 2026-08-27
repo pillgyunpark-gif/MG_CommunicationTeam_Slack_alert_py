@@ -294,3 +294,11 @@ the first attempt (no retries), 36/36 tests passed throughout.
     the current `PROCESS_NAME` exactly) — harmless for a project this new,
     but worth knowing if old log files are ever found still sitting in
     `logs/`.
+
+11. **Task-list ("결과") Slack channel**: `constants.SLACK_CHANNEL_TASK_LIST`
+    changed from the source's `C05N29963GC` to `C05T5M72FU4` (2026-08-27,
+    user request), consolidating it with the 시작/완료 channel
+    (`SLACK_CHANNEL_RUN_STATUS`). Requested ahead of testing the renamed
+    project on the ATV-033 deployment machine. The two constants are kept
+    separate in code (not merged into one), since they remain conceptually
+    distinct message types.
