@@ -302,3 +302,9 @@ the first attempt (no retries), 36/36 tests passed throughout.
     project on the ATV-033 deployment machine. The two constants are kept
     separate in code (not merged into one), since they remain conceptually
     distinct message types.
+12. **Task-list ("결과") Slack channel, reverted**: later the same day, the
+    user requested this reverted back to the source's original
+    `C05N29963GC` (undoing deviation #11 above). `constants.SLACK_CHANNEL_TASK_LIST`
+    is back to matching the source exactly; only `SLACK_CHANNEL_RUN_STATUS`
+    (시작/완료) and the project-name rename (deviation #10) remain as active
+    deviations from the source's Slack configuration.
