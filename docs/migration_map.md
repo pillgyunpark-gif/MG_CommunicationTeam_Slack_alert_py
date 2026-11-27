@@ -12,7 +12,7 @@ Full behavior analysis: [behavior_map.md](behavior_map.md).
 | `Main.xaml` (state machine, Init/Process/System Exception) | [`main.py`](../src/mg_comm_slack_alert/main.py) — asymmetric retry loop (`MAX_RETRY_NUMBER=5`), see "Deliberate deviations" below for why it is asymmetric |
 | `Framework\InitAllApplications.xaml`, `init\Var_init.xaml` | [`process.initialize()`](../src/mg_comm_slack_alert/process.py) — confirmed effectively empty after the two approved deviations, see behavior_map.md §5 |
 | `Process.xaml` (business logic) | [`process.run_process()`](../src/mg_comm_slack_alert/process.py) plus `login_vms`/`download_tasks`/`send_effect_log` |
-| Inline `GetRobotCredential(AssetName="ATV-032")` (VMS login credential) | [`config.py`](../src/mg_comm_slack_alert/config.py) — `.env` `VMS_USERNAME`/`VMS_PASSWORD` |
+| Inline `GetRobotCredential(AssetName="ATV-032")` (VMS login credential) | [`config.py`](../src/mg_comm_slack_alert/config.py) — `.env` `VMS_API_KEY` (was `VMS_USERNAME`/`VMS_PASSWORD` until 2026-11-27, #13) |
 | Inline VMS login/task-download `HttpClient` calls | [`vms_client.py`](../src/mg_comm_slack_alert/vms_client.py) |
 | Inline `SlackScopeActivity`/`SendMessage` (5 call sites total, across Main.xaml/Process.xaml/Input_Effect.xaml) | [`slack_client.py`](../src/mg_comm_slack_alert/slack_client.py) via `process._safe_slack()` (4 sites) and direct calls (2 sites — the crash alert in `main.py` and the effect-log failure diagnostic in `process.send_effect_log`, both of which do NOT swallow, see behavior_map.md §8) |
 | `Framework\InitAllApplications.xaml`'s `DownloadStorageFile` (Google service-account key) | Replaced by a local file path in `.env` (user decision — see below) |
@@ -308,3 +308,19 @@ the first attempt (no retries), 36/36 tests passed throughout.
     is back to matching the source exactly; only `SLACK_CHANNEL_RUN_STATUS`
     (시작/완료) and the project-name rename (deviation #10) remain as active
     deviations from the source's Slack configuration.
+
+13. **VMS login: id/password → API Key** (2026-11-27, user request).
+    `VmsClient.login()` no longer POSTs `username`/`password`/`service_name`
+    to `ceo-portal-api.yogiyo.co.kr/auth/login/token/`; it now issues the
+    token with `POST https://permyo.yogiyo.in/api/admin/api-keys/authenticate/VMS`
+    + header `X-API-Key` (`.env` `VMS_API_KEY`), the same mechanism the
+    sibling VMS automations already use. `VMS_USERNAME`/`VMS_PASSWORD` are no
+    longer read (supersedes the credential-source part of deviation #1 and
+    the "Inline GetRobotCredential" row above). The returned `access_token`
+    is used unchanged as the Bearer token for `/tickets/download/` on
+    `ceo-portal-api.yogiyo.co.kr` (verified live, read-only: token issued,
+    task download returned rows). Login timeout 6s → 10s (same bound as the
+    siblings; the permyo endpoint is a different host). Failure behavior is
+    unchanged: no retry here, any error propagates to the outer retry loop.
+    Tests: 40 pass (login request shape, no form body, key never in error
+    text, `Settings` requires `VMS_API_KEY`).

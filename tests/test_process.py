@@ -11,8 +11,7 @@ def _ctx(**overrides):
     defaults = dict(
         settings=MagicMock(
             google_service_account_key_path="dummy.json",
-            vms_username="user",
-            vms_password="pass",
+            vms_api_key="KEY",
         ),
         logger=logging.getLogger("test"),
         vms=MagicMock(),

@@ -15,12 +15,15 @@ def test_login_returns_access_token(fake_response):
     session.post.return_value = fake_response(json_body={"access_token": "tok-123"})
 
     client = _client_with_session(session)
-    token = client.login("user", "pass")
+    token = client.login("KEY-123")
 
     assert token == "tok-123"
+    args = session.post.call_args.args
     kwargs = session.post.call_args.kwargs
-    assert kwargs["data"] == {"username": "user", "password": "pass", "service_name": "VMS"}
-    assert kwargs["timeout"] == 6.0
+    assert args == ("https://permyo.yogiyo.in/api/admin/api-keys/authenticate/VMS",)
+    assert kwargs["headers"] == {"X-API-Key": "KEY-123"}
+    assert "data" not in kwargs  # no id/password form body any more
+    assert kwargs["timeout"] == 10.0
 
 
 def test_login_raises_when_access_token_missing(fake_response):
@@ -29,7 +32,7 @@ def test_login_raises_when_access_token_missing(fake_response):
 
     client = _client_with_session(session)
     with pytest.raises(VmsApiError):
-        client.login("user", "pass")
+        client.login("KEY-123")
 
 
 def test_login_propagates_http_error(fake_response):
@@ -38,7 +41,17 @@ def test_login_propagates_http_error(fake_response):
 
     client = _client_with_session(session)
     with pytest.raises(Exception):
-        client.login("user", "pass")
+        client.login("KEY-123")
+
+
+def test_login_error_message_never_contains_the_api_key(fake_response):
+    session = MagicMock()
+    session.post.return_value = fake_response(json_body={})
+
+    client = _client_with_session(session)
+    with pytest.raises(VmsApiError) as exc:
+        client.login("SECRET-KEY-VALUE")
+    assert "SECRET-KEY-VALUE" not in str(exc.value)
 
 
 def test_download_tasks_csv_uses_bounded_timeout_and_returns_raw_text(fake_response):

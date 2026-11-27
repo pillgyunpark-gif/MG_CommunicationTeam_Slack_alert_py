@@ -94,7 +94,7 @@ def initialize(ctx: ProcessContext) -> None:
 
 
 def login_vms(ctx: ProcessContext) -> None:
-    ctx.vms_token = ctx.vms.login(ctx.settings.vms_username, ctx.settings.vms_password)
+    ctx.vms_token = ctx.vms.login(ctx.settings.vms_api_key)
 
 
 def download_tasks(ctx: ProcessContext) -> list[dict]:

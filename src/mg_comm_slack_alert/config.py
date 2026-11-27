@@ -11,8 +11,7 @@ from dataclasses import dataclass
 from dotenv import load_dotenv
 
 _REQUIRED_VARS = (
-    "VMS_USERNAME",
-    "VMS_PASSWORD",
+    "VMS_API_KEY",
     "GOOGLE_SERVICE_ACCOUNT_KEY_PATH",
     "SLACK_BOT_TOKEN",
 )
@@ -20,8 +19,7 @@ _REQUIRED_VARS = (
 
 @dataclass(frozen=True)
 class Settings:
-    vms_username: str
-    vms_password: str
+    vms_api_key: str
     google_service_account_key_path: str
     slack_bot_token: str
     log_retention_days: int
@@ -49,8 +47,7 @@ class Settings:
             )
 
         return Settings(
-            vms_username=os.environ["VMS_USERNAME"],
-            vms_password=os.environ["VMS_PASSWORD"],
+            vms_api_key=os.environ["VMS_API_KEY"],
             google_service_account_key_path=os.environ[
                 "GOOGLE_SERVICE_ACCOUNT_KEY_PATH"
             ],

@@ -14,7 +14,11 @@ PROCESS_NAME = "MG_CommunicationTeam_Slack_alert"  # project.json "name" in the
 # prefix. See docs/migration_map.md, "Deliberate deviations".
 
 VMS_API_BASE_URL = "https://ceo-portal-api.yogiyo.co.kr"
-VMS_LOGIN_TIMEOUT_SECONDS = 6.0  # TimeoutMS="6000" on the login HttpClient call
+# Token issuance: API Key (replaces the source's id/password POST to
+# /auth/login/token/, TimeoutMS="6000") — see docs/migration_map.md #13.
+PERMYO_BASE_URL = "https://permyo.yogiyo.in"
+PERMYO_AUTH_PATH = "/api/admin/api-keys/authenticate/VMS"
+VMS_LOGIN_TIMEOUT_SECONDS = 10.0  # same bound the sibling API-Key projects use
 
 # Source: TimeoutMS="60000000" (~16.7 hours) on the task-download HttpClient
 # call — confirmed literally in Process.xaml, not a typo. Treated as a bug

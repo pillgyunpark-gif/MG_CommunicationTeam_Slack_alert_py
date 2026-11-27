@@ -6,3 +6,5 @@ venv/
 logs/*.log
 Exceptions_Screenshots/
 .pytest_cache/
+# Google service account key (per-project copy)
+oauth-327306-cc4938ff2505.json

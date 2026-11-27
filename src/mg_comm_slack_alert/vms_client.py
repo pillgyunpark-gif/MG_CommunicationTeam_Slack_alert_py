@@ -38,17 +38,17 @@ class VmsClient:
         self._session = session or requests.Session()
         self._base_url = base_url
 
-    def login(self, username: str, password: str) -> str:
-        """POST /auth/login/token/ with form params. Not wrapped in a
-        try/catch in the source ("vms 로그인" Sequence sits directly in
-        Process.xaml's top-level Sequence) — raises on any failure,
-        including a missing/blank access_token (the source would let a
-        NullReferenceException-equivalent propagate here too; this raises
-        with a clearer message for the identical externally-observable
-        outcome: an uncaught exception)."""
+    def login(self, api_key: str) -> str:
+        """Issue a VMS access token: POST permyo .../api-keys/authenticate/VMS
+        with header `X-API-Key` -> {"access_token": ...}. Replaces the source's
+        id/password POST to /auth/login/token/ (migration_map.md #13). Like the
+        source, not wrapped in a try/catch or retried here — raises on any
+        failure (HTTP error, or a missing/blank access_token) so the outer
+        Main.xaml-style retry loop handles it. The key and token are never
+        logged."""
         response = self._session.post(
-            f"{self._base_url}/auth/login/token/",
-            data={"username": username, "password": password, "service_name": "VMS"},
+            f"{constants.PERMYO_BASE_URL}{constants.PERMYO_AUTH_PATH}",
+            headers={"X-API-Key": api_key},
             timeout=constants.VMS_LOGIN_TIMEOUT_SECONDS,
         )
         response.raise_for_status()

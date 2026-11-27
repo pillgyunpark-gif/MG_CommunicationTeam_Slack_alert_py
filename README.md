@@ -18,11 +18,13 @@ copy .env.example .env
 ```
 
 Fill in `.env`:
-- `VMS_USERNAME` / `VMS_PASSWORD`: VMS (`ceo-portal-api.yogiyo.co.kr`) login,
-  supplied directly — **not** resolved via UiPath Orchestrator (no
-  Unattended robot is provisioned in the on-prem Orchestrator folder to
-  authorize a Credential-asset release; same decision already made for the
-  sibling `MG_VMS_OD_배달지역등록_py` project, for the same reason).
+- `VMS_API_KEY`: VMS token issuance
+  (`POST https://permyo.yogiyo.in/api/admin/api-keys/authenticate/VMS`,
+  header `X-API-Key`) — replaces the old `VMS_USERNAME`/`VMS_PASSWORD`
+  id/password login (see [docs/migration_map.md](docs/migration_map.md) #13).
+  Supplied directly, **not** resolved via UiPath Orchestrator. Old
+  `VMS_USERNAME`/`VMS_PASSWORD` lines in an existing `.env` are now ignored
+  and can be deleted.
 - `GOOGLE_SERVICE_ACCOUNT_KEY_PATH`: local path to the Google service-account
   JSON key. The source downloaded this fresh from an Orchestrator Storage
   Bucket on every run; this port reads a persistent local file instead (see
