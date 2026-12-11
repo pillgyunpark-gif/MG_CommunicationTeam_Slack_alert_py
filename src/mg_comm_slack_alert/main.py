@@ -73,4 +73,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    from . import critical_alert  # 크리티컬 실패(크래시/설정·초기화·재시도초과) -> Slack C0BKBGMH6PM
+
+    sys.exit(critical_alert.run_guarded(main))
