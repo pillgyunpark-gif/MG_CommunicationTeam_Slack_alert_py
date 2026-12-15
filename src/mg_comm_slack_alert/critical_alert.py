@@ -62,6 +62,15 @@ _FATAL_PATTERNS: tuple[tuple[str, str], ...] = (
     (r"\(no retry\)|automation aborted|중단|unhandled", "처리 중단"),
 )
 
+# ERROR messages that look like an abort but only mean "nothing to do today" / bad business data entered by the
+# business side (e.g. an empty request sheet). They stop the run on purpose and are NOT critical: no alert for them.
+_BENIGN_PATTERNS: tuple[str, ...] = (
+    r"business rule failure",
+    r"적용대상캠페인id가 비어",
+    r"nothing to (do|process)",
+    r"처리할 (대상|건|데이터|행)(이|은)? ?없",
+)
+
 _SECRET_ENV_HINTS = ("TOKEN", "KEY", "PASSWORD", "PASSWD", "SECRET", "CREDENTIAL")
 _SECRET_PATTERNS = (
     re.compile(r"xox[abprs]-[A-Za-z0-9-]+"),
@@ -144,6 +153,11 @@ def _classify(message: str) -> str | None:
         if re.search(pattern, lowered):
             return label
     return None
+
+
+def _is_benign(message: str) -> bool:
+    lowered = message.lower()
+    return any(re.search(pattern, lowered) for pattern in _BENIGN_PATTERNS)
 
 
 def _is_non_production(argv: list[str]) -> bool:
@@ -256,6 +270,8 @@ def _reason_from_records(limit_each: int = 220) -> tuple[str | None, str]:
     """(kind of the most recent fatal-looking ERROR or None, reason text from the last distinct ERROR lines)."""
     kind = None
     for _, message in reversed(_records):
+        if _is_benign(message):
+            continue  # "nothing to do today" style stops never make a run critical
         kind = _classify(message)
         if kind:
             break
@@ -303,6 +319,8 @@ def _maybe_alert_exit(name: str, code: int, skip: bool, require_fatal_log: bool)
     if skip or code == 0:
         return
     kind, reason = _reason_from_records()
+    if kind is None and any(_is_benign(message) for _, message in _records):
+        return  # stopped on purpose because there was nothing to do / the business side left the input empty
     if require_fatal_log and kind is None:
         return  # exit code 1 for partial failures (rows / sheets) - not critical
     send_critical_alert(name, kind or f"비정상 종료 (exit code {code})", reason)
